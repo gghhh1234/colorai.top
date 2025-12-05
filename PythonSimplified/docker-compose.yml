@@ -2,13 +2,16 @@ version: '3.8'
 
 services:
   spectro-analyzer:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: spectro-analyzer
     ports:
       - "8501:8501"
-    env_file:
-      - .env
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
     volumes:
+      # Универсальные пути для Windows и Linux
       - ./data:/app/data
       - ./images:/app/images
     restart: unless-stopped
@@ -18,3 +21,9 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
+    networks:
+      - spectro-network
+
+networks:
+  spectro-network:
+    driver: bridge

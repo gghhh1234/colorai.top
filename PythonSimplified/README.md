@@ -2,6 +2,14 @@
 
 Интеллектуальная система для анализа спектров акварельных красок с использованием искусственного интеллекта Google Gemini.
 
+## ⚡ Быстрый запуск
+
+**Windows:** Дважды кликните `start.bat`  
+**Linux:** Выполните `./start.sh`  
+**Откройте:** http://localhost:8501
+
+> Требуется Docker и файл `.env` с `GEMINI_API_KEY`
+
 ## 📋 Описание проекта
 
 Спектроанализатор — это веб-приложение на базе Streamlit, которое позволяет:
@@ -25,44 +33,112 @@
 
 ### Требования
 
-- Python 3.11 или выше
+- **Docker** и **Docker Compose** (рекомендуется)
+- Или **Python 3.11+** для запуска без Docker
 - API-ключ Google Gemini
+
+---
+
+## 🐳 Запуск через Docker (рекомендуется)
+
+### Для Windows
+
+1. **Установите Docker Desktop**
+   - Скачайте: https://www.docker.com/products/docker-desktop
+
+2. **Настройте API-ключ**
+   
+   Создайте файл `.env`:
+   ```env
+   GEMINI_API_KEY=ваш_api_ключ_здесь
+   ```
+
+3. **Запустите приложение**
+   
+   Дважды кликните на `start.bat` или выполните в командной строке:
+   ```cmd
+   start.bat
+   ```
+
+4. **Откройте в браузере**
+   ```
+   http://localhost:8501
+   ```
+
+5. **Остановка**
+   ```cmd
+   stop.bat
+   ```
+
+### Для Ubuntu/Linux
+
+1. **Установите Docker**
+   ```bash
+   sudo apt-get update
+   sudo apt-get install docker.io docker-compose
+   sudo systemctl start docker
+   sudo systemctl enable docker
+   ```
+
+2. **Настройте API-ключ**
+   
+   Создайте файл `.env`:
+   ```bash
+   echo "GEMINI_API_KEY=ваш_api_ключ_здесь" > .env
+   ```
+
+3. **Сделайте скрипты исполняемыми**
+   ```bash
+   chmod +x start.sh stop.sh
+   ```
+
+4. **Запустите приложение**
+   ```bash
+   ./start.sh
+   ```
+   
+   Или с sudo (если нужно):
+   ```bash
+   sudo ./start.sh
+   ```
+
+5. **Откройте в браузере**
+   ```
+   http://localhost:8501
+   ```
+
+6. **Остановка**
+   ```bash
+   ./stop.sh
+   ```
+
+---
+
+## 🔧 Запуск без Docker
 
 ### Установка
 
-1. **Клонируйте репозиторий или скачайте проект**
+1. **Установите зависимости**
 
-```bash
-cd PythonSimplified
-```
+   ```bash
+   cd PythonSimplified
+   pip install -r requirements.txt
+   ```
 
-2. **Установите зависимости**
+2. **Настройте API-ключ**
 
-```bash
-pip install -r requirements.txt
-```
+   Создайте файл `.env`:
+   ```env
+   GEMINI_API_KEY=ваш_api_ключ_здесь
+   ```
+   
+   Получить API-ключ: [Google AI Studio](https://aistudio.google.com/app/apikey)
 
-Или с использованием uv (рекомендуется):
+3. **Запустите приложение**
 
-```bash
-uv pip install -r requirements.txt
-```
-
-3. **Настройте API-ключ**
-
-Создайте или отредактируйте файл `.env` в корне проекта:
-
-```env
-GEMINI_API_KEY=ваш_api_ключ_здесь
-```
-
-Получить API-ключ можно на [Google AI Studio](https://aistudio.google.com/app/apikey)
-
-4. **Запустите приложение**
-
-```bash
-streamlit run app.py
-```
+   ```bash
+   streamlit run app.py
+   ```
 
 Приложение откроется в браузере по адресу `http://localhost:8501`
 
@@ -288,76 +364,197 @@ response = client.models.generate_content(
 
 ## 🐛 Решение проблем
 
-### Ошибка: "API-ключ не найден"
+### Docker
 
-**Решение:**
-1. Проверьте наличие файла `.env` в корне проекта
-2. Убедитесь, что в `.env` указан `GEMINI_API_KEY=ваш_ключ`
-3. Перезапустите приложение
+**Ошибка: "Docker не установлен"**
+- Windows: Установите Docker Desktop
+- Linux: `sudo apt-get install docker.io docker-compose`
 
-### Ошибка: "Не удалось загрузить спектры"
+**Ошибка: "Permission denied" (Linux)**
+```bash
+sudo usermod -aG docker $USER
+# Перелогиньтесь или выполните:
+newgrp docker
+```
 
-**Решение:**
-1. Проверьте наличие папки `data/`
-2. Убедитесь, что в папке есть файл `data_lamp.txt`
-3. Проверьте формат файлов (должны быть `.txt` с данными через запятую)
+**Порт 8501 занят**
+```bash
+# Найти процесс
+# Windows:
+netstat -ano | findstr :8501
+taskkill /PID <номер> /F
 
-### Ошибка при сохранении эталона
+# Linux:
+sudo lsof -i :8501
+sudo kill -9 <PID>
+```
 
-**Решение:**
-1. Используйте только латинские буквы, цифры, дефис и подчеркивание
-2. Проверьте, не существует ли уже эталон с таким именем
-3. Убедитесь, что у приложения есть права на запись в папку `data/`
+**Контейнер не запускается**
+```bash
+# Просмотр логов
+docker-compose logs
 
-### Медленная работа AI
+# Пересборка
+docker-compose down
+docker-compose build --no-cache
+docker-compose up
+```
 
-**Решение:**
+### Приложение
+
+**Ошибка: "API-ключ не найден"**
+1. Проверьте файл `.env`
+2. Убедитесь: `GEMINI_API_KEY=ваш_ключ`
+3. Перезапустите контейнер: `docker-compose restart`
+
+**Ошибка: "Не удалось загрузить спектры"**
+1. Проверьте наличие `data/data_lamp.txt`
+2. Убедитесь, что volumes смонтированы: `docker-compose ps`
+3. Проверьте права доступа к папке `data/`
+
+**Медленная работа AI**
 1. Проверьте интернет-соединение
-2. Попробуйте изменить модель на более быструю (`gemini-2.0-flash-exp`)
-3. Уменьшите параметр `step` в функции `summary()` для отправки меньшего объема данных
+2. Проверьте квоты API Gemini
+3. Попробуйте другую модель в `gemini_ai.py`
 
 ---
 
-## 🚢 Деплой
+## 🐳 Docker команды
 
-### Streamlit Cloud
-
-1. Загрузите проект на GitHub
-2. Перейдите на [streamlit.io/cloud](https://streamlit.io/cloud)
-3. Подключите репозиторий
-4. В настройках добавьте секрет `GEMINI_API_KEY`
-5. Деплой произойдет автоматически
-
-### Локальный сервер
+### Основные команды (одинаковые для Windows и Linux)
 
 ```bash
-streamlit run app.py --server.port 8501 --server.address 0.0.0.0
+# Сборка образа
+docker-compose build
+
+# Запуск в фоновом режиме
+docker-compose up -d
+
+# Просмотр логов
+docker-compose logs -f
+
+# Остановка
+docker-compose down
+
+# Перезапуск
+docker-compose restart
+
+# Просмотр статуса
+docker-compose ps
 ```
 
-### Docker (опционально)
-
-Создайте `Dockerfile`:
-
-```dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-
-COPY . .
-
-EXPOSE 8501
-
-CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
-```
-
-Запуск:
+### Полезные команды
 
 ```bash
-docker build -t spectro-analyzer .
-docker run -p 8501:8501 --env-file .env spectro-analyzer
+# Пересборка без кэша
+docker-compose build --no-cache
+
+# Остановка и удаление всех данных
+docker-compose down -v
+
+# Запуск в интерактивном режиме (с логами)
+docker-compose up
+
+# Вход в контейнер
+docker exec -it spectro-analyzer bash
+```
+
+---
+
+## 🚢 Деплой на сервер
+
+### Ubuntu Server
+
+1. **Подключитесь к серверу**
+   ```bash
+   ssh user@your-server-ip
+   ```
+
+2. **Установите Docker**
+   ```bash
+   sudo apt-get update
+   sudo apt-get install docker.io docker-compose git
+   sudo systemctl start docker
+   sudo systemctl enable docker
+   ```
+
+3. **Клонируйте проект**
+   ```bash
+   git clone https://github.com/your-repo/spectro-analyzer.git
+   cd spectro-analyzer/PythonSimplified
+   ```
+
+4. **Настройте .env**
+   ```bash
+   nano .env
+   # Добавьте: GEMINI_API_KEY=ваш_ключ
+   ```
+
+5. **Запустите**
+   ```bash
+   chmod +x start.sh
+   sudo ./start.sh
+   ```
+
+### Автозапуск при перезагрузке
+
+Создайте systemd service:
+
+```bash
+sudo nano /etc/systemd/system/spectro-analyzer.service
+```
+
+Содержимое:
+```ini
+[Unit]
+Description=Spectro Analyzer Docker
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/path/to/PythonSimplified
+ExecStart=/usr/bin/docker-compose up -d
+ExecStop=/usr/bin/docker-compose down
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Активация:
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable spectro-analyzer
+sudo systemctl start spectro-analyzer
+```
+
+---
+
+## 📋 Краткая справка команд
+
+### Windows
+```cmd
+start.bat          # Запуск приложения
+stop.bat           # Остановка приложения
+test-docker.bat    # Проверка окружения
+```
+
+### Linux
+```bash
+./start.sh         # Запуск приложения
+./stop.sh          # Остановка приложения
+./test-docker.sh   # Проверка окружения
+```
+
+### Docker Compose (универсально)
+```bash
+docker-compose up -d        # Запуск в фоне
+docker-compose down         # Остановка
+docker-compose logs -f      # Просмотр логов
+docker-compose restart      # Перезапуск
+docker-compose ps           # Статус контейнеров
+docker-compose build        # Пересборка образа
 ```
 
 ---
@@ -460,4 +657,38 @@ score = Σ|y1(i) - y2(i)| / n
 
 ---
 
-**Приятного использования! 🎨✨**
+## 🎯 Что было реализовано
+
+### ✅ Основной функционал
+- AI-анализ спектров с Google Gemini
+- Автоматическое определение цвета
+- Сравнение с базой эталонов
+- Визуализация результатов
+- **Сохранение новых эталонов в базу** (новая функция!)
+
+### ✅ Оптимизация для деплоя
+- Универсальные Docker-файлы для Windows и Linux
+- Одинаковые команды запуска на обеих ОС
+- Автоматические скрипты запуска/остановки
+- Обработка ошибок и валидация данных
+- Безопасное хранение API-ключей
+
+### ✅ Docker-инфраструктура
+- `Dockerfile` - универсальный образ
+- `docker-compose.yml` - оркестрация
+- `.dockerignore` - оптимизация сборки
+- Скрипты `start.bat` / `start.sh` - запуск
+- Скрипты `stop.bat` / `stop.sh` - остановка
+- Скрипты `test-docker.*` - проверка окружения
+
+### ✅ Документация
+- Подробный README.md на русском
+- Инструкции для Windows и Linux
+- Решение типовых проблем
+- Примеры использования
+
+---
+
+**Проект готов к деплою на Windows и Ubuntu! 🚀**
+
+**Автор:** Яхнина С.А., 2025
