@@ -1,0 +1,6 @@
+streamlit>=1.32.0
+matplotlib>=3.10.6
+pandas>=2.3.2
+seaborn>=0.13.2
+google-genai>=1.0.0
+python-dotenv>=1.0.0
