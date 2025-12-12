@@ -30,6 +30,7 @@ if 'sesion_started' not in st.session_state:
     st.session_state.in_progress = False
     st.session_state.uploaded_file = None
     st.session_state.action_taken = False
+    st.session_state.etalon_saved = False
     
     
 
@@ -47,6 +48,7 @@ with tab1:
                 st.session_state.result = None
                 st.session_state.in_progress = False
                 st.session_state.action_taken = False
+                st.session_state.etalon_saved = False
                 st.success("Файл успешно загружен!")
                 time.sleep(1)
                 st.rerun()
@@ -102,7 +104,6 @@ with tab1:
             new_spectrum = __import__('data_reader').read_spectrum(data_new_path)
             new_normalized_spectrum = normalize_spectrum(new_spectrum, lamp_spectrum)
             normalize_etalons = {name: normalize_spectrum(spec, lamp_spectrum) for name, spec in etalons_data.items()}
-            st.markdown('--- ')
             st.markdown('#### Сравнение с другими эталонами:')
             option_list = list(normalize_etalons.keys())
             closest_etalon = decision.get('closest_etalon')
@@ -115,33 +116,39 @@ with tab1:
             # Блок сохранения в базу эталонов
             st.markdown('---')
             st.subheader('💾 Сохранить в базу эталонов')
-            with st.expander('Добавить этот спектр в базу эталонов'):
-                st.info('Если этот спектр представляет новый цвет, вы можете сохранить его как эталон для будущих анализов.')
-                
-                # Предлагаем имя из AI-анализа
-                suggested_name = decision.get('file_name_en', '').lower()
-                etalon_name_input = st.text_input(
-                    'Введите имя эталона (латиницей, например: purple, violet, dark_blue):',
-                    value=suggested_name,
-                    key='etalon_name_input'
-                )
-                
-                col_save1, col_save2 = st.columns([1, 3])
-                with col_save1:
-                    if st.button('💾 Сохранить эталон', type='primary', use_container_width=True):
-                        if etalon_name_input.strip():
-                            success, message, filename = save_as_etalon(data_new_path, etalon_name_input.strip())
-                            if success:
-                                st.success(f'✅ {message}')
-                                st.balloons()
-                                time.sleep(1)
-                                st.rerun()
+            
+            # Показываем форму только если эталон еще не сохранен
+            if not st.session_state.etalon_saved:
+                with st.expander('Добавить этот спектр в базу эталонов'):
+                    st.info('Если этот спектр представляет новый цвет, вы можете сохранить его как эталон для будущих анализов.')
+                    
+                    # Предлагаем имя из AI-анализа
+                    suggested_name = decision.get('file_name_en', '').lower()
+                    etalon_name_input = st.text_input(
+                        'Введите имя эталона (латиницей, например: purple, violet, dark_blue):',
+                        value=suggested_name,
+                        key='etalon_name_input'
+                    )
+                    
+                    col_save1, col_save2 = st.columns([1, 3])
+                    with col_save1:
+                        if st.button('💾 Сохранить эталон', type='primary', use_container_width=True):
+                            if etalon_name_input.strip():
+                                success, message, filename = save_as_etalon(data_new_path, etalon_name_input.strip())
+                                if success:
+                                    st.session_state.etalon_saved = True
+                                    st.success(f'✅ {message}')
+                                    st.balloons()
+                                    time.sleep(5)
+                                    st.rerun()
+                                else:
+                                    st.error(f'❌ {message}')
                             else:
-                                st.error(f'❌ {message}')
-                        else:
-                            st.warning('⚠️ Пожалуйста, введите имя эталона')
-                with col_save2:
-                    st.caption(f'Файл будет сохранен как: data_{etalon_name_input.strip().lower()}.txt')
+                                st.warning('⚠️ Пожалуйста, введите имя эталона')
+                    with col_save2:
+                        st.caption(f'Файл будет сохранен как: data_{etalon_name_input.strip().lower()}.txt')
+            else:
+                st.success('✅ Эталон уже сохранен для этого спектра')
                 
 
         
