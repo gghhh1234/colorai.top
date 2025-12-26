@@ -8,8 +8,8 @@ from gemini_ai import normalize_spectrum, analyze_spectrum
 from visualizer import plot_analizer, plot_all_etalons, plot_single
 file_lock = threading.Lock()
 
-st.set_page_config(page_title="Спектро-анализатор с AI", page_icon="🪐", layout="wide")
-st.title("🎨 Спектроанализатор с AI")
+st.set_page_config(page_title="Спектроанализатор с AI", page_icon="🪐", layout="wide")
+st.subheader("🎨 Спектроанализатор с AI")
 tab1, tab2 = st.tabs(["**Анализ нового спектра**", "**База эталонов**"])
 
 def colorcard(label, value, hexcolor = '#f0f2f6'):

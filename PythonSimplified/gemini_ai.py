@@ -145,7 +145,7 @@ def analyze_spectrum():
         client = genai.Client(api_key=my_secret)
         print("Движок: Отправляю запрос к Gemini...")
         response = client.models.generate_content(
-            model="gemini-2.0-flash-exp", 
+            model="gemini-2.5-flash", 
             contents=prompt
         )
     except Exception as e:
