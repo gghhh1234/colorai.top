@@ -57,3 +57,5 @@ QUICKSTART.md
 CHECKLIST.md
 DEPLOY.md
 EXAMPLES.md
+
+.venv/
