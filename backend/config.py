@@ -24,7 +24,10 @@ def get_deepseek_base_url():
 def get_deepseek_model():
     return os.environ.get('DEEPSEEK_MODEL',"")
 
-def load_envfile(path=None):
+def get_deepseek_timeout():
+    return 120.0
+
+def load_env_file(path=None):
     path = path or PROJECT_ROOT/'.env'
     try:
         text = path.read_text(encoding='utf-8')
@@ -34,8 +37,9 @@ def load_envfile(path=None):
         line = rowlne.strip()
         if not line or line.startswith('#') or '=' not in line:
             continue
-        key, value = line.split(sep='=')
-        value = value.strip().strip("'").strio('"')
+        key, value = line.split('=', 1)
+        key = key.strip()
+        value = value.strip().strip("'").strip('"')
         if key:
             os.environ.setdefault(key,value)
             

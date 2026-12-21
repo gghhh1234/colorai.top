@@ -7,12 +7,7 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "streamlit>=1.32.0",
-    "matplotlib>=3.10.6",
-    "pandas>=2.3.2",
-    "seaborn>=0.13.2",
-    "google-genai>=1.0.0",
-    "python-dotenv>=1.0.0",
+    "httpx>=0.28.1",
 ]
 
 [project.urls]
@@ -22,3 +17,27 @@ Documentation = "https://github.com/yourusername/spectro-analyzer/blob/main/READ
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.flet]
+org = "com.Yakhnina"
+product = "Спектроанализатор"
+build_number = 1
+icon_background  = "#030C33"
+
+[tool.flet.app]
+path = "."
+exclude = [".venv","__pycache__","build","flutter_template","tests","backend\\visualizer.py","backend\\exmaple.py"]
+include = [".env",".env.example"]
+
+# Local copy of the flet build template (v1.1.4) with compileSdk support.
+[tool.flet.template]
+url = "C:/flettproject/flettapp/flutter_template"
+dir = "build"
+
+[tool.flet.android]
+target_arch = "arm64-v8a"
+min_sdk_version = 28
+target_sdk_version = 37
+compile_sdk_version = 37
+# Compress native .so inside the APK (smaller APK file; libs extracted at install).
+legacy_packaging = true

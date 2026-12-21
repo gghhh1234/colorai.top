@@ -168,13 +168,14 @@ def line_chart(
 
 
 def single_spectrum_chart(points: list, name: str, width: int = 640,
-                          height: int = 260):
+                          height: int = 260, ylabel = 'Пропускание'):
     """График одного спектра с градиентной заливкой."""
     return line_chart(
         [{"name": name, "points": points, "color": ft.Colors.PINK_300}],
         width=width,
         height=height,
         fill_first=True,
+        y_label= ylabel
     )
 
 
@@ -187,3 +188,9 @@ def etalons_chart(etalons: dict[str, list], width: int = 640,
         if points
     ]
     return line_chart(series, width=width, height=height)
+
+def comparison_chart(new_points, etalon_points, etalon_name, width=640, height=300):
+    return line_chart([
+        {"name": "Новый спектр", "points": new_points, "color": ft.Colors.PINK_300},
+        {"name": f"Эталон {etalon_name}", "points": etalon_points, "color": ft.Colors.CYAN},
+    ], width=width, height=height, y_label="Пропускание")

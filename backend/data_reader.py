@@ -40,3 +40,32 @@ def read_spectrum(filename):
         print(f"Ошибка: файл {path} не найден")
         return []
     return parse_spectrum(path.read_text(encoding="utf-8", errors="ignore"))
+
+def clean_spectrum(points):
+    result = []
+    for x,y in points:
+        if result and x<result[-1][0]:
+            break
+        result.append((x,y))
+    return result
+
+def smooth_spectrum(points, window=5):
+    if window<=1 or len(points)<window:
+        return points
+    half = window//2
+    xs = [p[0] for p in points]
+    ys = [p[1] for p in points]
+    result = []
+    for i in range(len(points)):
+        left = max(0,i-half)
+        right = min(len(points),1+half+i)
+        segment = ys[left : right]
+        result.append((xs[i], sum(segment) / len(segment)))
+    return result
+
+def prepare_spectrum(points, window=5):
+    return smooth_spectrum(clean_spectrum(points), window)
+
+
+
+

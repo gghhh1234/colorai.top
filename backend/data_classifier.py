@@ -1,16 +1,11 @@
-from backend.data_compare import compare
+from backend.data_compare import rank_matches
 
-def find_closest_match(new_spectrum_data, etalons_data):
-    # Находит эталон, наиболее близкий к новому спектру.
-    if not new_spectrum_data or not etalons_data:
+
+def find_closest_match(new_spectrum_data, etalons_data, lamp):
+    """Ближайший эталон. Возвращает (имя, спектр эталона, {имя: похожесть}) или None."""
+    ranked, _grid, _curve = rank_matches(
+        new_spectrum_data, etalons_data, lamp, limit=len(etalons_data))
+    if not ranked:
         return None
-    results = {
-        name : compare(new_spectrum_data,spectrum) for name, spectrum in etalons_data.items() if spectrum 
-        
-    }
-    if not results:
-        return None
-    # Находим ключ (имя) с минимальным значением в словаре результатов
-    closest_name = min(results, key=results.get)
-    
-    return closest_name, etalon_datap[closest_name], results
+    name = ranked[0][0]
+    return name, etalons_data[name], dict(ranked)
